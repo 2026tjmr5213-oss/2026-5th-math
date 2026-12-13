@@ -26,6 +26,15 @@
   .unit.soon{opacity:.55}
   .badge{align-self:flex-start;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:800;background:#efe8d8}
   .deco{position:absolute;right:18px;top:16px;font-size:34px}
+  .finale{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);overflow:hidden;margin-bottom:26px;border-color:var(--ink);color:inherit;text-decoration:none}
+  .finale:hover{transform:translateY(-2px)}
+  .finale img{width:100%;height:100%;min-height:200px;object-fit:cover;display:block}
+  .finale .txt{padding:24px 26px;display:flex;flex-direction:column;gap:8px}
+  .finale .no{font-size:15px;font-weight:800;color:var(--coral)}
+  .finale h3{margin:0;font-size:34px}
+  .finale .desc{color:var(--muted);font-size:15px;line-height:1.55;flex:1;word-break:keep-all}
+  .finale .badge{background:var(--mint);color:#fff}
+  @media (max-width:640px){.finale{grid-template-columns:1fr}}
   footer{text-align:center;color:var(--muted);font-size:13px;padding:40px 0 30px}
 </style>
 </head>
@@ -40,6 +49,15 @@
       <button class="tab display" data-s="1">1학기</button>
       <button class="tab display" data-s="2">2학기</button>
     </div>
+    <a class="card finale" href="final/index.html">
+      <img src="final/img/cover.webp" alt="밤의 학교 옥상 금고와 괴도">
+      <div class="txt">
+        <span class="no">1년 마무리 · 1·2학기 총정리</span>
+        <h3 class="display">괴도의 졸업 시험</h3>
+        <span class="desc">탐정 사무소 시리즈 완결편! 1층(1학기)과 2층(2학기)의 잠긴 방 12개를 수학으로 열고, 옥상 금고에서 사라진 졸업 메달을 찾아요. 히로와 견습 탐정의 목소리는 AI 합성 음성이에요.</span>
+        <span class="badge">열기 →</span>
+      </div>
+    </a>
     <div class="grid" id="grid"></div>
   </div>
   <footer>반월초등학교 5학년 · 수학 허브</footer>
