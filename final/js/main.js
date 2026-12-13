@@ -1,9 +1,9 @@
-import { ROOMS } from './rooms.js?v=12';
-import { ROOMS2 } from './rooms2.js?v=12';
-import { seeded, fr } from './math.js?v=12';
+import { ROOMS } from './rooms.js?v=13';
+import { ROOMS2 } from './rooms2.js?v=13';
+import { seeded, fr } from './math.js?v=13';
 import { sfx, unlockAudio } from '../../s2/u6/detective/js/audio.js';
-import * as voice from './voice.js?v=12';
-import { unlock as unlockSnd, startBgm, stopBgm, fx, openSound } from './snd.js?v=12';
+import * as voice from './voice.js?v=13';
+import { unlock as unlockSnd, startBgm, stopBgm, fx, openSound } from './snd.js?v=13';
 
 const $ = (s, r = document) => r.querySelector(s);
 const app = $('#stage');
@@ -64,7 +64,8 @@ function title() {
   app.className = 'scr-cover';
   app.innerHTML = `<img class="cover" src="img/cover.webp" alt="밤의 학교 옥상 금고와 괴도">
     <div class="cover-title"><p class="kicker">탐정 사무소 시리즈 완결편</p><h1>괴도의 졸업 시험</h1></div>
-    <button class="btn gold big start" id="start">START</button>`;
+    <button class="btn gold big start" id="start">START</button>
+    <p class="ai-note">🔊 히로와 견습 탐정의 목소리는 ${voice.LABEL}이에요 (실제 사람 녹음 아님)</p>`;
   // 표지 배경음악: 브라우저는 첫 터치 뒤에만 소리를 내 줘요
   startBgm(); app.onpointerdown = () => { unlockAudio(); startBgm(); };
   $('#start').onclick = () => { unlockAudio(); startBgm(); voice.preload(); sfx.whoosh?.(); pickLevel(DEV); };
@@ -123,12 +124,20 @@ function letter(text, head = '괴도의 쪽지') {
   });
 }
 async function say(lines, { last } = {}) {
+  await voice.ready;   // 대사 ID 목록(manifest.json)
   const box = document.createElement('div'); box.className = 'talk';
-  box.innerHTML = `<div class="tk-pt"><img alt=""><div class="tk-name"></div></div><div class="tk-bubble"><p></p><button class="tk-next">계속 ▶</button></div>`;
+  box.innerHTML = `<div class="tk-pt"><img alt=""><div class="tk-name"></div></div><div class="tk-bubble"><p></p>
+    <div class="tk-voice"><button class="tk-again" aria-label="다시 듣기">↻ 다시 듣기</button><button class="tk-mute"></button></div>
+    <button class="tk-next">계속 ▶</button></div>`;
+  const again = box.querySelector('.tk-again'), mute = box.querySelector('.tk-mute');
+  let id = null;
+  const paintMute = () => { const off = voice.voiceOff(); mute.textContent = off ? `🔇 ${voice.LABEL} 꺼짐` : `🔊 ${voice.LABEL}`; mute.classList.toggle('off', off); mute.setAttribute('aria-pressed', off ? 'true' : 'false'); };
+  again.onclick = e => { e.stopPropagation(); if (id && !voice.voiceOff()) voice.play(id); };
+  mute.onclick = e => { e.stopPropagation(); const off = !voice.voiceOff(); voice.setVoiceOff(off); paintMute(); if (!off && id) voice.play(id); };
   for (let n = 0; n < lines.length; n++) {
     const L = lines[n];
     if (L.sfx) sfx[L.sfx]?.();
-    if (L.letter) { box.remove(); await letter(L.letter, L.head); continue; }
+    if (L.letter) { voice.stop(); box.remove(); await letter(L.letter, L.head); continue; }
     if (!box.isConnected) app.appendChild(box);
     const p = personOf(L.who), im = box.querySelector('img'), nm = box.querySelector('.tk-name'), el = box.querySelector('p'), nx = box.querySelector('.tk-next');
     box.classList.toggle('noimg', !p.img); if (p.img) im.src = p.img;
@@ -137,21 +146,24 @@ async function say(lines, { last } = {}) {
     box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
     await new Promise(res => {
       const text = L.text; let i = 0, nth = 0; el.textContent = '';
-      // 목소리: 대사 녹음 파일 → 없으면 그 캐릭터 목소리로 웅얼웅얼 → 목소리가 없는 인물은 말소리 효과음
-      const file = p.voice && voice.lineFile(p.voice, text);
-      if (file) voice.playLine(file);
+      // 목소리: 대사 ID의 AI 합성 음성 → 없으면 그 캐릭터 목소리로 웅얼웅얼 → 목소리가 없는 인물은 말소리 효과음
+      id = voice.lineId(L.who === 'player' ? 'player' : L.who === 'hiro' ? 'hiro' : null, text, S.avatar);
+      box.dataset.voice = id || '';
+      box.classList.toggle('has-voice', !!id); paintMute();
+      if (id) voice.play(id); else voice.stop();
       let iv = setInterval(() => {
         i++; el.textContent = text.slice(0, i);
         const ch = text[i - 1];
-        if (!file && ch && !/[\s.,!?…~'"“”‘’]/.test(ch) && nth++ % 3 === 0) { if (!(p.voice && voice.babble(p.voice))) sfx.blip?.(p.pitch); }
+        if (!id && ch && !/[\s.,!?…~'"“”‘’]/.test(ch) && nth++ % 3 === 0) { if (!(p.voice && voice.babble(p.voice))) sfx.blip?.(p.pitch); }
         if (i >= text.length) { clearInterval(iv); iv = null; }
-      }, file ? 48 : 38);
+      }, id ? 48 : 38);
       box.onclick = () => {
         if (iv) { clearInterval(iv); iv = null; el.textContent = text; return; }
         voice.stop(); sfx.tap?.(); res();
       };
     });
   }
+  voice.stop();
   box.remove();
 }
 
@@ -197,10 +209,10 @@ async function hall(placeId) {
   const floorDone = () => FLOOR[S.floor || 1].every(r => S.done.includes(r.id));
   try {
     if (!hallW || hallAv !== S.avatar) {
-      const { createHall } = await import('./hall.js?v=12');
+      const { createHall } = await import('./hall.js?v=13');
       hallW = createHall(hallCanvas, {
         avatar: S.avatar || 'girl', floor: f, isDone: id => S.done.includes(id), allDone: () => (S.floor === 2 ? S.done.length === ALL.length : floorDone()),
-        onNear: s => { hallNear = s; renderAct(); }, onStep: () => sfx.step?.(), debug: null,
+        onNear: s => { hallNear = s; renderAct(); }, onStep: () => sfx.step?.(), debug: null, mouth: voice.mouth,
       });
       hallAv = S.avatar;
       if (S.hallPos && S.hallPos.f === f && !placeId) hallW.setPos(S.hallPos.x, S.hallPos.z);
@@ -597,7 +609,7 @@ async function reveal() {
     say(LINES.map(([who, text], k) => ({ who, text, sfx: k === 0 ? 'event' : null })), { last: '금고 열기 🔓' }).then(() => { g?.stop(); fx.vault(); setTimeout(ending, 700); });
   };
   try {
-    const { createGoreuni } = await import('./roof.js?v=12');
+    const { createGoreuni } = await import('./roof.js?v=13');
     g = createGoreuni($('.goreuni-cv'), { onArrive: () => { sfx.event?.(); setTimeout(next, 900); }, onStep: () => sfx.step?.() });
     g.start(); setTimeout(() => g.walk(), 700);
     setTimeout(() => { if (i === 0) next(); }, 9000);   // 모델이 늦게 뜨는 기기도 이야기는 이어져요

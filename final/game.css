@@ -259,8 +259,13 @@ h2{font-size:2.6em;margin:.2em 0 .5em}
 .tk-pt img{width:100%;max-height:15em;object-fit:contain;object-position:bottom;display:block;filter:drop-shadow(0 .3em .5em rgba(0,0,0,.4))}
 .talk.noimg .tk-pt{width:0;margin:0}.talk.noimg .tk-pt img{display:none}
 .tk-name{position:absolute;left:50%;bottom:-.3em;transform:translateX(-50%);background:#2f6f78;color:#fff6e3;border:.15em solid var(--gold);border-radius:.6em;padding:.1em .8em;font-family:Jua;font-size:1.05em;white-space:nowrap}
-.tk-bubble{flex:1;background:var(--cream);border-radius:1.2em;padding:1em 1.2em 1em 1.8em;min-height:5.5em;display:flex;align-items:center;gap:.8em;box-shadow:0 .3em 0 rgba(0,0,0,.25)}
+.tk-bubble{position:relative;flex:1;background:var(--cream);border-radius:1.2em;padding:1em 1.2em 1em 1.8em;min-height:5.5em;display:flex;align-items:center;gap:.8em;box-shadow:0 .3em 0 rgba(0,0,0,.25)}
 .tk-bubble p{margin:0;flex:1;font-size:1.3em;line-height:1.5;font-weight:700;color:var(--navy);word-break:keep-all;white-space:pre-line}
+.tk-voice{position:absolute;right:1em;top:-1.15em;display:none;gap:.4em}
+.talk.has-voice .tk-voice{display:flex}
+.tk-voice button{background:#fff6e3;color:#2f6f78;border:.12em solid #2f6f78;border-radius:1em;padding:.15em .7em;font-family:Jua;font-size:.85em;box-shadow:0 .15em 0 rgba(0,0,0,.2)}
+.tk-voice .tk-mute.off{color:#8a6a4a;border-color:#8a6a4a;background:#efe3c8}
+.talk.has-voice .tk-mute.off ~ *, .talk .tk-mute.off{opacity:.9}
 .tk-next{flex:none;background:#2f6f78;color:#fff6e3;border:.15em solid var(--gold);border-radius:.7em;padding:.45em .9em;font-family:Jua;font-size:1.05em}
 .talk-ov{position:absolute;inset:0;z-index:61;background:rgba(8,12,28,.6);display:flex;align-items:center;justify-content:center;animation:fadeIn .25s;cursor:pointer}
 @keyframes fadeIn{from{opacity:0}}
@@ -297,3 +302,5 @@ h2{font-size:2.6em;margin:.2em 0 .5em}
 .sus-wrap .scard:hover{transform:translateY(-.3em)}
 .scard b{top:86%;bottom:auto;transform:translateY(-50%);font-size:1.25em;line-height:1}
 .sus-wrap .scard b{font-size:1.45em}
+
+.ai-note{position:absolute;left:0;right:0;bottom:1.2%;text-align:center;margin:0;color:#fff3dc;font-size:.8em;opacity:.85;text-shadow:0 .1em .3em #000}

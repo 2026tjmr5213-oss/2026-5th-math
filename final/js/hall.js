@@ -14,6 +14,14 @@ const MODELS = {
   hiro: { url: 'hiro.glb',           height: 1.1,  stride: 0.75, speed: 2.6, base: 'assets/models/' },
 };
 const DEG = Math.PI / 180;
+const MOUTH = ['Close', 'A', 'E', 'I', 'O', 'U'];
+// 말하는 동안 입 모양 가중치(0~1) 적용, 끝나면 여섯 값을 0으로. 눈·표정 가중치는 그대로
+function setMouth(A, w) {
+  if (!A.mouth || !A.mouth.length) return;
+  if (!w) { if (!A.talking) return; A.talking = false; }
+  else A.talking = true;
+  for (const { m, idx } of A.mouth) idx.forEach((j, k) => { m.morphTargetInfluences[j] = w ? w[k] : 0; });
+}
 const MAX_TURN = 540 * DEG;           // 초당 최대 회전
 const BOUND = { x: 2.15, zMin: -22.4, zMax: 1.6 };
 
@@ -92,6 +100,9 @@ function makeActor(kind, scene, shadowTex) {
       if (!A.head && /head/.test(n) && !/end|top|nub/.test(n)) A.head = o;
       if (!A.tail && /tail/.test(n)) A.tail = o;
     });
+    // 입 모양(Close·A·E·I·O·U) 모프가 있는 Mouth 메시 — 예시 Talk 동작은 쓰지 않아요
+    A.mouth = [];
+    model.traverse(o => { const d = o.isMesh && o.morphTargetDictionary; if (d && MOUTH.every(k => k in d)) A.mouth.push({ m: o, idx: MOUTH.map(k => d[k]) }); });
     A.mixer = mixer;
   }, undefined, e => console.warn('모델을 불러오지 못해 임시 몸으로 보여 줘요', spec.url, e));
   return A;
@@ -168,7 +179,7 @@ function animateActor(A, dt, lookAt) {
 }
 
 // ───────────────────────── 복도
-export function createHall(canvas, { avatar = 'girl', floor: startFloor = 1, isDone = () => false, allDone = () => false, onNear = () => {}, onStep = () => {}, debug = null } = {}) {
+export function createHall(canvas, { avatar = 'girl', floor: startFloor = 1, isDone = () => false, allDone = () => false, onNear = () => {}, onStep = () => {}, debug = null, mouth = () => null } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -318,6 +329,10 @@ export function createHall(canvas, { avatar = 'girl', floor: startFloor = 1, isD
     stepActor(hiro, hd, dt, hiro.spec.speed * (toP > 3 ? 1.5 : 1), hiroWalk ? null : faceP);
     if (toP < 0.7) { const k = (0.7 - toP) / (toP || 1); hp.x = clamp(hp.x - (pp.x - hp.x) * k, -BOUND.x, BOUND.x); hp.z = clamp(hp.z - (pp.z - hp.z) * k, BOUND.zMin, BOUND.zMax); }
     animateActor(hiro, dt, hiroWalk ? null : { x: pp.x, y: 1.4, z: pp.z });
+    // 입 모양: 동작(믹서)을 갱신한 다음, 지금 말하는 캐릭터의 입만 움직여요
+    const mo = mouth();
+    setMouth(hiro, mo && mo.role === 'hiro' ? mo.w : null);
+    setMouth(player, mo && mo.role !== 'hiro' ? mo.w : null);
     // 카메라: 뒤에서 복도 끝을 바라봐요 (C5 시안 구도)
     const k = expK(dt, 4);
     focus.x += (pp.x - focus.x) * k; focus.z += (pp.z - focus.z) * k;
@@ -332,7 +347,7 @@ export function createHall(canvas, { avatar = 'girl', floor: startFloor = 1, isD
   refresh();
   return {
     start() { if (running) return; running = true; last = 0; resize(); refresh(); raf = requestAnimationFrame(tick); },
-    stop() { running = false; cancelAnimationFrame(raf); input.x = input.z = 0; target = null; },
+    stop() { running = false; setMouth(player, null); setMouth(hiro, null); cancelAnimationFrame(raf); input.x = input.z = 0; target = null; },
     dispose() { this.stop(); removeEventListener('resize', resize); renderer.dispose(); renderer.forceContextLoss(); },
     resize, refresh, tap: tapAt,
     get floor() { return F; },
