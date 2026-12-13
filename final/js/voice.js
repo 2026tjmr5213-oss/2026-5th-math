@@ -2,8 +2,8 @@
 // assets/voice/manifest.json : 대사 ID → { role, text(자막), spoken(발음 참고), src(manifest 폴더 기준), durationMs }
 // assets/voice/lipsync.json  : 대사 ID → 입 모양 프레임 [Close, A, E, I, O, U] (0~255)
 // 히로는 hiro-NNN 하나, 견습 탐정은 고른 탐정에 따라 magnifier-NNN 또는 notebook-NNN (같은 번호)
-const MANIFEST = new URL('../assets/voice/manifest.json', import.meta.url);
-const LIPSYNC = new URL('../assets/voice/lipsync.json', import.meta.url);
+const MANIFEST = new URL('../assets/voice/manifest.json?v=14', import.meta.url);
+const LIPSYNC = new URL('../assets/voice/lipsync.json?v=14', import.meta.url);
 const SAMPLE = v => new URL(`../assets/voice/${v}-sample.mp3`, import.meta.url).href;
 export const LABEL = 'AI 합성 음성';
 export const VOICES = { magnifier: 'magnifier', notebook: 'notebook', hiro: 'hiro' };

@@ -1447,5 +1447,86 @@
     "spoken": "사무소 무전기예요. 고르니 탐정 목소리가 여기로 들어왔어요.",
     "src": "audio/notebook-057.mp3",
     "durationMs": 3383
+  },
+  "hiro-048": {
+    "id": "hiro-048",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "크기는 같지만 아직 더 약분할 수 있어요.",
+    "spoken": "크기는 같지만 아직 더 약분할 수 있어요.",
+    "src": "audio/hiro-048.mp3",
+    "durationMs": 2323
+  },
+  "hiro-049": {
+    "id": "hiro-049",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "분모와 분자를 같은 수로 나눠 봐요.",
+    "spoken": "분모와 분자를 같은 수로 나눠 봐요.",
+    "src": "audio/hiro-049.mp3",
+    "durationMs": 2094
+  },
+  "hiro-050": {
+    "id": "hiro-050",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "물이 넘쳤어요!",
+    "spoken": "물이 넘쳤어요!",
+    "src": "audio/hiro-050.mp3",
+    "durationMs": 1186
+  },
+  "hiro-051": {
+    "id": "hiro-051",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "아직 목표 눈금에 모자라요.",
+    "spoken": "아직 목표 눈금에 모자라요.",
+    "src": "audio/hiro-051.mp3",
+    "durationMs": 1512
+  },
+  "hiro-052": {
+    "id": "hiro-052",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "바닥 덮개가 물에 잠겨 꽉 끼어 있어요. 물탱크 방을 먼저 해결해야 할 것 같아요.",
+    "spoken": "바닥 덮개가 물에 잠겨 꽉 끼어 있어요. 물탱크 방을 먼저 해결해야 할 것 같아요.",
+    "src": "audio/hiro-052.mp3",
+    "durationMs": 5054
+  },
+  "hiro-053": {
+    "id": "hiro-053",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "포장지 길이를 잴 도구가 없어요. 1층 계산실의 자가 있으면 좋겠어요.",
+    "spoken": "포장지 길이를 잴 도구가 없어요. 일 층 계산실의 자가 있으면 좋겠어요.",
+    "src": "audio/hiro-053.mp3",
+    "durationMs": 4450
+  },
+  "hiro-054": {
+    "id": "hiro-054",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "8인분은 4인분의 몇 배일까요?",
+    "spoken": "팔 인분은 사 인분의 몇 배일까요?",
+    "src": "audio/hiro-054.mp3",
+    "durationMs": 1998
+  },
+  "hiro-055": {
+    "id": "hiro-055",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "2인분은 4인분의 2분의 1이에요.",
+    "spoken": "이 인분은 사 인분의 이분의 일이에요.",
+    "src": "audio/hiro-055.mp3",
+    "durationMs": 2127
+  },
+  "hiro-056": {
+    "id": "hiro-056",
+    "role": "hiro",
+    "speaker": "hiro (히로)",
+    "text": "6인분은 4인분의 2분의 3배예요.",
+    "spoken": "육 인분은 사 인분의 이분의 삼배예요.",
+    "src": "audio/hiro-056.mp3",
+    "durationMs": 2292
   }
 }
