@@ -2,6 +2,9 @@
 // 캐릭터 움직임 규칙 7가지(발 미끄러짐·출발과 멈춤·회전·상체 기울기·고개 돌리기·히로 따라오기·발밑 그림자)를 적용했어요.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+// 캐릭터 파일은 meshopt로 줄여 두었어요(5MB → 1MB대)
+const gltfLoader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 const MODEL_BASE = '../s2/u6/detective/assets/models/';
 const MODELS = {
@@ -72,7 +75,7 @@ function makeActor(kind, scene, shadowTex) {
   temp.position.y = spec.height * 0.45; tilt.add(temp);
   const A = { kind, spec, root, yaw, tilt, heading: Math.PI, speed: 0, prevSpeed: 0, turnRate: 0, leanF: 0, leanS: 0,
     mixer: null, aIdle: null, aWalk: null, walkDur: 1, head: null, tail: null, headYaw: 0, headPitch: 0, idleT: 0, glance: 0, glanceT: 4, moving: false, ts: 1 };
-  new GLTFLoader().load((spec.base || MODEL_BASE) + spec.url, gltf => {
+  gltfLoader.load((spec.base || MODEL_BASE) + spec.url, gltf => {
     const model = gltf.scene, box = new THREE.Box3().setFromObject(model), size = box.getSize(new THREE.Vector3());
     const k = spec.height / size.y; model.scale.setScalar(k); model.position.y = -box.min.y * k;
     tilt.remove(temp); tilt.add(model);
@@ -81,6 +84,8 @@ function makeActor(kind, scene, shadowTex) {
     const ci = clip('idle'), cw = clip('walk');
     if (ci) { A.aIdle = mixer.clipAction(ci); A.aIdle.play(); }
     if (cw) { A.aWalk = mixer.clipAction(cw); A.aWalk.play(); A.aWalk.setEffectiveWeight(0); A.walkDur = cw.duration || 1; }
+    const cb = clip('blink');   // 가끔 눈 깜빡이기
+    if (cb) { A.aBlink = mixer.clipAction(cb); A.aBlink.setLoop(THREE.LoopOnce, 1); A.blinkT = 2 + Math.random() * 3; }
     model.traverse(o => {
       if (!o.isBone && !/pivot/i.test(o.name)) return;
       const n = o.name.toLowerCase();
@@ -130,6 +135,7 @@ function animateActor(A, dt, lookAt) {
   A.aWalk?.setEffectiveWeight(ratio); A.aIdle?.setEffectiveWeight(1 - ratio);
   // 1. 발 미끄러짐 없애기: 속도 ÷ 보폭 × 동작 길이
   if (A.aWalk) A.ts = clamp(A.speed / spec.stride * A.walkDur, 0.6, 1.6), A.aWalk.timeScale = A.ts;
+  if (A.aBlink && (A.blinkT -= dt) < 0) { A.aBlink.reset().play(); A.blinkT = 2.5 + Math.random() * 3.5; }
   A.mixer.update(dt);
   // 5. 고개 돌리기 (동작이 끝난 뒤 덧입혀요)
   let wy = 0, wp = 0;

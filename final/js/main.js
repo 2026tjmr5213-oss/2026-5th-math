@@ -2,6 +2,7 @@ import { ROOMS } from './rooms.js?v=12';
 import { ROOMS2 } from './rooms2.js?v=12';
 import { seeded, fr } from './math.js?v=12';
 import { sfx, unlockAudio } from '../../s2/u6/detective/js/audio.js';
+import * as voice from './voice.js?v=12';
 import { unlock as unlockSnd, startBgm, stopBgm, fx, openSound } from './snd.js?v=12';
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -66,7 +67,7 @@ function title() {
     <button class="btn gold big start" id="start">START</button>`;
   // 표지 배경음악: 브라우저는 첫 터치 뒤에만 소리를 내 줘요
   startBgm(); app.onpointerdown = () => { unlockAudio(); startBgm(); };
-  $('#start').onclick = () => { unlockAudio(); startBgm(); sfx.whoosh?.(); pickLevel(DEV); };
+  $('#start').onclick = () => { unlockAudio(); startBgm(); voice.preload(); sfx.whoosh?.(); pickLevel(DEV); };
 }
 // 번호 고르기 없이, 태블릿마다 숫자 씨앗을 하나 정해 두어요 (아이마다 문제 숫자가 달라요)
 const DEV = (() => { try { let d = +localStorage.getItem('final-device'); if (!d) { d = 100 + Math.floor(Math.random() * 9900); localStorage.setItem('final-device', d); } return d; } catch (e) { return 100 + Math.floor(Math.random() * 9900); } })();
@@ -103,7 +104,7 @@ function pickAvatar() {
 // ── 대화창: 초상화 + 이름표 + 한 글자씩 나오는 말풍선 + 말소리 (탐정 사무소 1·2편과 같은 방식)
 const CH = '../s2/u6/detective/assets/chars/';
 const PEOPLE = {
-  hiro: { name: '히로', img: CH + 'hiro.webp', pitch: 1.35 },
+  hiro: { name: '히로', img: CH + 'hiro.webp', pitch: 1.35, voice: 'hiro' },
   bueong: { name: '부엉 교장', img: CH + 'bueong-principal.webp', pitch: 0.8 },
   radio: { name: '고르니 탐정 (무전)', img: CH + 'goreuni.webp', pitch: 0.7 },
   goreuni: { name: '고르니 탐정', img: CH + 'goreuni.webp', pitch: 0.7 },
@@ -112,7 +113,7 @@ const PEOPLE = {
   nyang: { name: '냥냥 선생님', img: CH + 'nyangnyang.webp', pitch: 1.05 },
   narr: { name: '', img: null, pitch: 1 },
 };
-const personOf = w => (w === 'player' ? { name: '견습 탐정', img: CH + `detective-${S.avatar || 'girl'}.webp`, pitch: S.avatar === 'boy' ? 0.95 : 1.1 } : PEOPLE[w] || PEOPLE.narr);
+const personOf = w => (w === 'player' ? { name: '견습 탐정', img: CH + `detective-${S.avatar || 'girl'}.webp`, pitch: S.avatar === 'boy' ? 0.95 : 1.1, voice: S.avatar === 'boy' ? 'notebook' : 'magnifier' } : PEOPLE[w] || PEOPLE.narr);
 function letter(text, head = '괴도의 쪽지') {
   return new Promise(res => {
     sfx.page?.();
@@ -135,15 +136,19 @@ async function say(lines, { last } = {}) {
     nx.textContent = n === lines.length - 1 && last ? last : '계속 ▶';
     box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop');
     await new Promise(res => {
-      const text = L.text; let i = 0; el.textContent = '';
+      const text = L.text; let i = 0, nth = 0; el.textContent = '';
+      // 목소리: 대사 녹음 파일 → 없으면 그 캐릭터 목소리로 웅얼웅얼 → 목소리가 없는 인물은 말소리 효과음
+      const file = p.voice && voice.lineFile(p.voice, text);
+      if (file) voice.playLine(file);
       let iv = setInterval(() => {
         i++; el.textContent = text.slice(0, i);
-        if (i % 2 === 0 && text[i - 1] !== ' ') sfx.blip?.(p.pitch);
+        const ch = text[i - 1];
+        if (!file && ch && !/[\s.,!?…~'"“”‘’]/.test(ch) && nth++ % 3 === 0) { if (!(p.voice && voice.babble(p.voice))) sfx.blip?.(p.pitch); }
         if (i >= text.length) { clearInterval(iv); iv = null; }
-      }, 32);
+      }, file ? 48 : 38);
       box.onclick = () => {
         if (iv) { clearInterval(iv); iv = null; el.textContent = text; return; }
-        sfx.tap?.(); res();
+        voice.stop(); sfx.tap?.(); res();
       };
     });
   }
@@ -156,6 +161,7 @@ let talking = Promise.resolve();
 const talk = (m, who = 'hiro', snd) => (talking = talking.then(() => say([{ who, text: plain(m), sfx: snd }])));
 
 function intro() {
+  voice.preload();
   app.onpointerdown = null; stopBgm(2);
   if (S.done.length || S.seenIntro) return hall();
   S.seenIntro = true; save();
