@@ -304,3 +304,8 @@ h2{font-size:2.6em;margin:.2em 0 .5em}
 .sus-wrap .scard b{font-size:1.45em}
 
 .ai-note{position:absolute;left:0;right:0;bottom:1.2%;text-align:center;margin:0;color:#fff3dc;font-size:.8em;opacity:.85;text-shadow:0 .1em .3em #000}
+
+/* 위아래 비행 버튼 */
+.flight-controls{position:absolute;right:3%;bottom:6%;z-index:7;display:flex;flex-direction:column;gap:.55em}
+.flight-controls button{width:3.2em;height:3.2em;border-radius:50%;background:rgba(31,42,77,.82);border:.16em solid #fff0c8;color:#fff;font-size:1.35em;box-shadow:0 .2em .4em #0006;touch-action:none}
+.flight-controls button:active{background:#c98b22;transform:scale(.94)}
